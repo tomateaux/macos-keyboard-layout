@@ -27,7 +27,10 @@ presets = {
     id_prefix='com.github.tomateaux.keyboardlayout',
     fname=lambda layout: 'cherokee_latin'),
 }
-preset = presets[sys.argv[1] if len(sys.argv) > 1 else 'typo']
+preset_name = sys.argv[1] if len(sys.argv) > 1 else 'typo'
+if preset_name not in presets:
+  sys.exit('Unknown preset {!r}; available: {}'.format(preset_name, ', '.join(presets)))
+preset = presets[preset_name]
 
 layouts = [importlib.import_module(m).layout for m in preset['modules']]
 
