@@ -5,7 +5,7 @@
 
 # Make an XML keyboard layout bundle.
 #
-# Use: ./bundle
+# Use: ./bundle [typo|cherokee_latin]   (default: typo)
 
 import importlib
 import os
@@ -15,23 +15,36 @@ import sys
 
 sys.path.append('src/')
 
-langs = ['english', 'russian']
-layouts = list(map(lambda n: importlib.import_module('layouts.typo.' + n).layout, langs))
+presets = {
+  'typo': dict(
+    modules=['layouts.typo.english', 'layouts.typo.russian'],
+    bundle='typo', title='Typo Layouts',
+    id_prefix='me.elagin.kir.keyboardlayout',
+    fname=lambda layout: layout.lang + '_typo'),
+  'cherokee_latin': dict(
+    modules=['layouts.cherokee_latin.english'],
+    bundle='cherokee_latin', title='ᎪᏴᏟ - ᏟᎻᎬᎡᎾᏦᎬᎬ',
+    id_prefix='com.github.tomateaux.keyboardlayout',
+    fname=lambda layout: 'cherokee_latin'),
+}
+preset = presets[sys.argv[1] if len(sys.argv) > 1 else 'typo']
 
-bdir = 'typo.bundle'
+layouts = [importlib.import_module(m).layout for m in preset['modules']]
+
+bdir = preset['bundle'] + '.bundle'
 os.mkdir(bdir)
 
 os.mkdir(os.path.join(bdir, 'Contents'))
 os.mkdir(os.path.join(bdir, 'Contents', 'Resources'))
 os.mkdir(os.path.join(bdir, 'Contents', 'Resources', 'en.lproj'))
 
-with open(os.path.join(bdir, 'Contents', 'Info.plist'), 'wt') as f:
+with open(os.path.join(bdir, 'Contents', 'Info.plist'), 'wt', encoding='utf-8') as f:
   def yield_info_plist():
     def yield_input_source_info(layout):
       yield '<key>KLInfo_{}</key>'.format(layout.name)
       yield '<dict>'
       yield '  <key>TISInputSourceID</key>'
-      yield '  <string>me.elagin.kir.keyboardlayout.{}</string>'.format(layout.sid)
+      yield '  <string>{}.{}</string>'.format(preset['id_prefix'], layout.sid)
       yield '  <key>TISIntendedLanguage</key>'
       yield '  <string>{}</string>'.format(layout.lang)
       yield '</dict>'
@@ -41,9 +54,9 @@ with open(os.path.join(bdir, 'Contents', 'Info.plist'), 'wt') as f:
     yield '<plist version="1.0">'
     yield '<dict>'
     yield '  <key>CFBundleIdentifier</key>'
-    yield '  <string>me.elagin.kir.keyboardlayout.typo</string>'
+    yield '  <string>{}.{}</string>'.format(preset['id_prefix'], preset['bundle'])
     yield '  <key>CFBundleName</key>'
-    yield '  <string>Typo Layouts</string>'
+    yield '  <string>{}</string>'.format(preset['title'])
     yield '  <key>CFBundleVersion</key>'
     yield '  <string></string>'
     for layout in layouts:
@@ -55,14 +68,14 @@ with open(os.path.join(bdir, 'Contents', 'Info.plist'), 'wt') as f:
   for line in yield_info_plist():
     print(line, file=f)
 
-with open(os.path.join(bdir, 'Contents', 'version.plist'), 'wt') as f:
+with open(os.path.join(bdir, 'Contents', 'version.plist'), 'wt', encoding='utf-8') as f:
   def yield_version_plist():
     yield '<?xml version="1.0" encoding="UTF-8"?>'
     yield '<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">'
     yield '<plist version="1.0">'
     yield '<dict>'
     yield '  <key>ProjectName</key>'
-    yield '  <string>Typo Layouts</string>'
+    yield '  <string>{}</string>'.format(preset['title'])
     yield '  <key>SourceVersion</key>'
     yield '  <string></string>'
     yield '  <key>BuildVersion</key>'
@@ -72,13 +85,13 @@ with open(os.path.join(bdir, 'Contents', 'version.plist'), 'wt') as f:
   for line in yield_version_plist():
     print(line, file=f)
 
-with open(os.path.join(bdir, 'Contents', 'Resources', 'en.lproj', 'InfoPlist.strings'), 'wt') as f:
+with open(os.path.join(bdir, 'Contents', 'Resources', 'en.lproj', 'InfoPlist.strings'), 'wt', encoding='utf-8') as f:
   for layout in layouts:
     print('"{0}" = "{0}";'.format(layout.name), file=f)
 
 for layout in layouts:
-  fname = layout.lang + '_typo'
-  with open(os.path.join(bdir, 'Contents', 'Resources', fname + '.keylayout'), 'wt') as f:
+  fname = preset['fname'](layout)
+  with open(os.path.join(bdir, 'Contents', 'Resources', fname + '.keylayout'), 'wt', encoding='utf-8') as f:
     print('\n'.join(layout.yield_xml()), file=f)
   if os.path.exists(fname + '.icns'):
     shutil.copy(fname + '.icns', os.path.join(bdir, 'Contents', 'Resources', fname + '.icns'))

@@ -35,8 +35,14 @@ characters (`ᎪᏴᏟᎠᎬᎰᏀᎻᏆᎫᏦᏞᎷᏁᎾᏢQᎡᏚᎢᏌᏙᏔ
 Option + letter types the ASCII lowercase letter, Option + Shift + letter the uppercase one.
 Digits, symbols and Command shortcuts behave as on standard US QWERTY.
 
+To have it listed under English in the input sources, install it as a bundle:
+
+* `bin/bundle cherokee_latin`
+* `cp -R cherokee_latin.bundle ~/Library/"Keyboard Layouts"/`
+
+A plain `.keylayout` also works, but macOS lists it under “Others”:
+
 * `PYTHONPATH=src python3 src/layouts/cherokee_latin/english.py > cherokee_latin.keylayout`
-* `cp cherokee_latin.keylayout ~/Library/"Keyboard Layouts"/`
 
 Bundles
 --------
