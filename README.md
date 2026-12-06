@@ -27,6 +27,17 @@ Then install it with:
 
 * `cp english_typo.keylayout ~/Library/"Keyboard Layouts"/`
 
+Cherokee look-alike layout
+---------------------------
+
+`ᎪᏴᏟ - ᏟᎻᎬᎡᎾᏦᎬᎬ` is a US QWERTY layout whose letter keys type visually similar
+characters (`ᎪᏴᏟᎠᎬᎰᏀᎻᏆᎫᏦᏞᎷᏁᎾᏢQᎡᏚᎢᏌᏙᏔ᙭ᎩᏃ`), regardless of Shift or Caps Lock.
+Option + letter types the ASCII lowercase letter, Option + Shift + letter the uppercase one.
+Digits, symbols and Command shortcuts behave as on standard US QWERTY.
+
+* `PYTHONPATH=src python3 src/layouts/cherokee_latin/english.py > cherokee_latin.keylayout`
+* `cp cherokee_latin.keylayout ~/Library/"Keyboard Layouts"/`
+
 Bundles
 --------
 
